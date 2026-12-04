@@ -11,12 +11,13 @@ export function createMiniPlayer({ el, opener, lofi, hero }) {
   const $ = (s) => el.querySelector(s);
   const title = $(".mini__title"), cur = $(".mini__cur"), dur = $(".mini__dur");
   const bar = $(".mini__bar"), fill = $(".mini__fill"), play = $(".mini__play");
-  const idx = $(".mini__idx");
+  const idx = $(".mini__idx"), artist = $(".mini__artist");
   let open = false, raf = 0;
 
   function sync() {
     const t = lofi.track;
     title.textContent = t.title;
+    artist.textContent = t.artist || ARTIST;
     idx.textContent = `${lofi.index + 1} / ${TRACKS.length}`;
     dur.textContent = fmt(t.length);
     play.setAttribute("aria-label", lofi.on ? "Pause" : "Play");
