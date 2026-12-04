@@ -1,7 +1,7 @@
 // A tiny generative lo-fi R&B player: Rhodes-ish neo-soul chords, sub bass,
 // lazy swung drums and vinyl crackle, synthesised live (no audio files).
-// Eight original tracks (different progressions, tempos, melodies and drum
-// feels) with a playlist, play/pause, ±seconds seeking and next/previous.
+// Four original chill R&B tracks (different progressions, tempos, melodies
+// and drum feels) with a playlist, play/pause, ±seconds seeking and next/previous.
 // Every song is written for this site; the artist names are made-up aliases.
 
 const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -10,31 +10,23 @@ const midi = (m) => 440 * Math.pow(2, (m - 69) / 12);
 // 4-bar loop (eighths, 0-31), midi note, length in eighths]], hats: 16 for
 // trap-soul sixteenth hats.
 export const TRACKS = [
-  { title: "Midnight Merge", bpm: 72, length: 128, prog: [
-    [41, [57, 60, 64, 67]], [40, [55, 59, 62, 66]], [38, [53, 57, 60, 64]], [43, [53, 57, 60, 62]] ] },
-  { title: "Soft Deploy", bpm: 80, length: 112, prog: [
-    [39, [55, 58, 62, 65]], [36, [51, 55, 58, 62]], [41, [56, 60, 63, 67]], [46, [56, 60, 62, 67]] ] },
-  { title: "Rooftop Rain", bpm: 66, length: 140, prog: [
-    [45, [55, 59, 60, 64]], [38, [53, 57, 60, 64]], [43, [53, 59, 62, 64]], [36, [52, 55, 59, 62]] ] },
-  { title: "Late Checkout", bpm: 76, length: 120, prog: [
-    [44, [60, 63, 67, 70]], [43, [58, 62, 65, 69]], [41, [56, 60, 63, 67]], [46, [56, 60, 63, 65]] ] },
-  { title: "Velvet Hours", artist: "Nova Lane", bpm: 68, length: 132, prog: [
-    [39, [55, 58, 62, 65]], [36, [51, 55, 58, 62]], [44, [56, 60, 63, 67]], [46, [56, 60, 63, 65]] ],
-    lead: [[2, 70, 2], [4, 72, 1], [5, 70, 3], [10, 67, 2], [12, 65, 4], [18, 70, 2], [20, 75, 2], [22, 74, 4], [28, 70, 2], [30, 67, 2]] },
-  { title: "Slow Burn", artist: "Kairo Blue", bpm: 74, length: 118, hats: 16, prog: [
-    [41, [56, 60, 63, 67]], [37, [56, 60, 61, 65]], [46, [53, 56, 60, 61]], [36, [52, 55, 58, 63]] ],
-    lead: [[0, 72, 2], [3, 75, 1], [4, 72, 2], [8, 68, 4], [14, 67, 2], [16, 72, 2], [19, 70, 1], [20, 68, 2], [24, 65, 6]] },
-  { title: "Honey Static", artist: "June Avery", bpm: 70, length: 126, prog: [
-    [44, [60, 63, 67, 70]], [41, [56, 60, 63, 65]], [37, [60, 63, 65, 68]], [39, [56, 58, 61, 63]] ],
-    lead: [[1, 75, 2], [4, 77, 2], [6, 75, 2], [8, 72, 4], [13, 70, 3], [17, 75, 2], [20, 79, 2], [22, 77, 2], [24, 75, 3], [28, 72, 4]] },
-  { title: "After the Rain", artist: "Sable & Co.", bpm: 64, length: 140, prog: [
-    [38, [54, 57, 61, 64]], [47, [50, 54, 57, 61]], [43, [54, 59, 61, 62]], [45, [55, 59, 61, 66]] ],
-    lead: [[2, 69, 2], [4, 71, 2], [6, 73, 4], [12, 66, 4], [18, 74, 2], [20, 73, 2], [22, 71, 2], [24, 69, 6]] },
+  { title: "Golden Hour Drive", artist: "Mara Vale", bpm: 72, length: 126, prog: [
+    [40, [56, 59, 63, 66]], [37, [52, 56, 59, 63]], [45, [56, 59, 61, 64]], [47, [57, 61, 64, 68]] ],
+    lead: [[0, 68, 3], [4, 71, 2], [6, 73, 2], [8, 71, 4], [16, 76, 2], [18, 75, 2], [20, 73, 4], [26, 71, 2], [28, 68, 4]] },
+  { title: "Lowkey", artist: "Ezra Mood", bpm: 78, length: 116, hats: 16, prog: [
+    [43, [58, 62, 65, 69]], [39, [55, 58, 62, 67]], [36, [51, 55, 58, 62]], [38, [54, 57, 60, 63]] ],
+    lead: [[0, 74, 2], [2, 77, 2], [4, 74, 2], [7, 72, 1], [8, 70, 4], [16, 74, 2], [19, 72, 1], [20, 70, 2], [22, 67, 6], [30, 69, 2]] },
+  { title: "Sunday Sheets", artist: "Lila Hart", bpm: 62, length: 138, prog: [
+    [36, [52, 55, 59, 62]], [45, [55, 59, 60, 64]], [38, [53, 57, 60, 64]], [43, [53, 57, 59, 64]] ],
+    lead: [[2, 72, 2], [4, 76, 2], [6, 74, 4], [12, 72, 2], [14, 69, 2], [18, 67, 2], [20, 69, 2], [22, 72, 6], [30, 74, 2]] },
+  { title: "Neon Lullaby", artist: "Remy Shore", bpm: 70, length: 128, prog: [
+    [42, [57, 61, 64, 68]], [38, [54, 57, 61, 64]], [47, [50, 54, 57, 61]], [37, [53, 56, 59, 64]] ],
+    lead: [[0, 73, 4], [6, 76, 2], [8, 73, 2], [10, 71, 2], [12, 69, 4], [18, 68, 2], [20, 69, 2], [22, 71, 2], [24, 73, 6]] },
 ];
 export const ARTIST = "Utkarsh Sahgal";
 
 export class LoFi {
-  constructor() { this.ctx = null; this.on = false; this.index = 0; this.step = 0; this.listeners = new Set(); }
+  constructor() { this.ctx = null; this.on = false; this.index = 0; this.step = 0; this.listeners = new Set(); this.unlockedAt = -1e9; }
 
   get track() { return TRACKS[this.index]; }
   get eighth() { return 60 / this.track.bpm / 2; }
@@ -203,7 +195,20 @@ export class LoFi {
     this.emit();
   }
 
-  toggle() { this.on ? this.stop() : this.start(); }
+  // a tap that only unlocked blocked audio shouldn't also flip play/pause
+  toggle() {
+    if (performance.now() - this.unlockedAt < 700) return;
+    this.on ? this.stop() : this.start();
+  }
+
+  // Browsers keep audio silent until the visitor first taps, clicks or types.
+  // The music is already "on"; this lets that first touch make it audible.
+  unlock() {
+    if (!this.ctx || !this.on || this.ctx.state === "running") return false;
+    this.ctx.resume();
+    this.unlockedAt = performance.now();
+    return true;
+  }
 
   // jump to a position (seconds). Already-scheduled notes are left to ring out.
   seekTo(sec) {

@@ -77,6 +77,7 @@ export function createMiniPlayer({ el, opener, lofi, hero }) {
     if (d) { e.preventDefault(); lofi.seek(d); }
   });
   lofi.onChange(sync);
+  sync(); // fill in the first song straight away
 
   opener.addEventListener("click", () => { show(); play.focus(); });
 

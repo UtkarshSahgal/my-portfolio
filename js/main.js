@@ -109,11 +109,27 @@ function initSound() {
   const label = $(".sound__label", btn);
   const lofi = new LoFi();
   btn.addEventListener("click", () => lofi.toggle());
-  // the top-bar button mirrors the player, whichever one started the music
+  // the top-bar button mirrors the player, whichever one started the music,
+  // and remembers a visitor who turned it off
   lofi.onChange(() => {
     btn.setAttribute("aria-pressed", String(lofi.on));
     label.textContent = lofi.on ? "Sound on" : "Sound off";
+    try { localStorage.setItem("us-sound", lofi.on ? "on" : "off"); } catch {}
   });
+
+  // sound is on from the first visit. Browsers won't play audio before the
+  // first interaction, so the music starts muted-by-the-browser and becomes
+  // audible on the visitor's first tap, click or key press.
+  let pref = null;
+  try { pref = localStorage.getItem("us-sound"); } catch {}
+  if (pref !== "off") {
+    lofi.start();
+    const wake = () => {
+      lofi.unlock();
+      if (lofi.ctx?.state === "running" || !lofi.on) ["pointerdown", "keydown", "touchend"].forEach((t) => removeEventListener(t, wake, true));
+    };
+    ["pointerdown", "keydown", "touchend"].forEach((t) => addEventListener(t, wake, true));
+  }
   return lofi;
 }
 
