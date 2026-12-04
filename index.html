@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Utkarsh Sahgal | Software Engineer</title>
+  <meta name="description" content="Utkarsh Sahgal: software engineer building full-stack, cloud-native and AI-agent systems." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23140a0e'/%3E%3Ctext x='16' y='22' font-family='Georgia' font-style='italic' font-size='17' text-anchor='middle' fill='%23f0a64a'%3Eus%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Montserrat:wght@600;800&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": {
+      "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+      "motion": "https://cdn.jsdelivr.net/npm/motion@15.0.0/+esm"
+    } }
+  </script>
+</head>
+<body class="is-loading">
+  <a class="skip" href="#main">Skip to main content</a>
+
+  <!-- Loader -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <span class="mono loader__side">Loading</span>
+    <div class="loader__center">
+      <svg class="loader__tape" viewBox="0 0 64 40" aria-hidden="true">
+        <rect x="1" y="1" width="62" height="38" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>
+        <rect x="12" y="10" width="40" height="14" rx="7" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <g class="reel"><circle cx="20" cy="17" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M20 12v10M15 17h10" stroke="currentColor" stroke-width="1.2"/></g>
+        <g class="reel"><circle cx="44" cy="17" r="5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M44 12v10M39 17h10" stroke="currentColor" stroke-width="1.2"/></g>
+        <path d="M16 39l4-8h24l4 8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      </svg>
+      <span class="mono loader__pct" id="loaderPct">0%</span>
+    </div>
+    <span class="mono loader__side">Loading</span>
+  </div>
+
+  <div class="grade" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"></div>
+
+  <!-- Fixed header -->
+  <header class="topbar">
+    <ul class="topbar__social mono">
+      <li>
+        <button class="sound" id="soundBtn" type="button" aria-pressed="false">
+          <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="sound__label">Sound off</span>
+        </button>
+      </li>
+      <li id="themeSwitch"></li>
+    </ul>
+  </header>
+
+  <main id="main">
+    <!-- HERO: fine-dot doodles + a dotted CD on the back wall of a wireframe room -->
+    <section class="hero" id="home" data-section="home" aria-label="Intro">
+      <canvas class="hero__canvas" id="heroCanvas" aria-hidden="true"></canvas>
+      <button type="button" class="hero__play" id="heroPlay" aria-controls="miniPlayer" aria-expanded="false">Music player</button>
+      <div class="mini" id="miniPlayer" role="region" aria-label="Music player" hidden>
+        <div class="mini__head">
+          <div class="mini__art" aria-hidden="true"><i></i></div>
+          <div class="mini__meta">
+            <strong class="mini__title" aria-live="polite"></strong>
+            <span class="mini__artist">Utkarsh Sahgal</span>
+          </div>
+          <span class="mini__idx mono"></span>
+        </div>
+        <div class="mini__progress">
+          <span class="mini__cur">0:00</span>
+          <div class="mini__bar" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0"><i class="mini__fill"></i></div>
+          <span class="mini__dur">0:00</span>
+        </div>
+        <div class="mini__ctrls">
+          <button type="button" class="mini__btn mini__prev" aria-label="Previous song"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+          <button type="button" class="mini__btn mini__back" aria-label="Back 5 seconds"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5V2L7 6l5 4V7a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/><text x="12" y="16.2" text-anchor="middle" font-size="7" font-weight="700" font-family="Inter Tight, sans-serif">5</text></svg></button>
+          <button type="button" class="mini__play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="i-play" d="M8 5.5v13l11-6.5z"/><path class="i-pause" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+          <button type="button" class="mini__btn mini__fwd" aria-label="Forward 5 seconds"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5V2l5 4-5 4V7a6 6 0 1 0 6 6h2a8 8 0 1 1-8-8z"/><text x="12" y="16.2" text-anchor="middle" font-size="7" font-weight="700" font-family="Inter Tight, sans-serif">5</text></svg></button>
+          <button type="button" class="mini__btn mini__next" aria-label="Next song"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 5h2v14h-2zM4 5l11 7-11 7z"/></svg></button>
+        </div>
+      </div>
+
+      <h1 class="hero__title">
+        <span class="hero__first"><span class="reveal" id="heroFirst">Utkarsh</span></span>
+        <span class="hero__last"><span class="reveal" id="heroLast">Sahgal</span><i class="dot">.</i></span>
+      </h1>
+      <p class="hero__role" id="heroRole"></p>
+
+      <p class="hero__foot mono"><span>Scroll for the tapes</span><span id="year"></span></p>
+    </section>
+
+    <!-- ticker -->
+    <div class="ticker" aria-hidden="true"><div class="ticker__track" id="ticker"></div></div>
+
+    <!-- ABOUT -->
+    <section class="about" id="about" data-section="about" aria-labelledby="aboutTitle">
+      <h2 id="aboutTitle" class="display">Smooth systems,<br /><em>steady</em> under pressure.</h2>
+      <div class="about__grid">
+        <div class="about__col">
+          <h3 class="chip-title mono">Skills</h3>
+          <div id="skills"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAPES / PROJECTS -->
+    <section class="tapes" id="tapes" data-section="tapes" aria-labelledby="tapesTitle">
+      <div class="tapes__head">
+        <h2 id="tapesTitle" class="display">Projects, <em>on cassette.</em></h2>
+        <p class="tapes__hint mono">Pull a tape off the shelf to play it</p>
+      </div>
+      <div class="shelf" id="shelf"></div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="contact" id="contact" data-section="contact" aria-labelledby="contactTitle">
+      <h2 id="contactTitle" class="display display--xl">Let's make<br />something <em>smooth.</em></h2>
+      <div class="contact__body">
+        <form class="mailform" id="mailForm" aria-labelledby="mailTitle">
+          <p class="mono mailform__k" id="mailTitle">Write to me</p>
+          <div class="mailform__row">
+            <label class="mailform__f"><span class="mono">Name</span><input name="name" autocomplete="name" placeholder="Your name" /></label>
+            <label class="mailform__f"><span class="mono">Your email</span><input name="email" type="email" autocomplete="email" placeholder="you@example.com" /></label>
+          </div>
+          <label class="mailform__f"><span class="mono">Message</span><textarea name="message" rows="4" required placeholder="Say hi, pitch a project, share a beat…"></textarea></label>
+          <div class="mailform__send">
+            <button type="submit" class="mailform__btn">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+              Send with Gmail
+            </button>
+            <span class="mailform__note" id="mailNote" role="status"></span>
+          </div>
+        </form>
+        <ul class="contact__list" id="contactList" aria-label="Contact links"></ul>
+      </div>
+      <footer class="footer mono">
+        <span>© <span id="footYear"></span> Utkarsh Sahgal</span>
+        <a href="#home" data-nav="home">Back to the top ↑</a>
+      </footer>
+    </section>
+  </main>
+
+  <!-- Tape player overlay -->
+  <div class="player" id="player" role="dialog" aria-modal="true" aria-labelledby="playerTitle" hidden>
+    <div class="player__backdrop" data-close></div>
+    <button class="player__close mono" type="button" data-close aria-label="Close">Close ✕</button>
+    <div class="player__stage" id="stage">
+      <div class="case" id="case"></div>
+    </div>
+    <p class="player__drag mono" aria-hidden="true">Drag to flip · see the tracklist</p>
+    <div class="player__info">
+      <button class="player__nav mono" type="button" id="prevTape" aria-label="Previous tape">←</button>
+      <div class="player__text">
+        <p class="mono player__label" id="playerLabel"></p>
+        <h3 id="playerTitle"></h3>
+        <p id="playerBlurb"></p>
+        <p class="mono player__stack" id="playerStack"></p>
+        <p class="player__links" id="playerLinks"></p>
+      </div>
+      <button class="player__nav mono" type="button" id="nextTape" aria-label="Next tape">→</button>
+    </div>
+  </div>
+
+  <!-- 3D avatar navigator -->
+  <div class="rope" id="rope" aria-hidden="true"></div>
+  <div class="avatar" id="avatar">
+    <div class="avatar__bubble" id="bubble" role="status" aria-live="polite"></div>
+    <div class="avatar__think" id="think" role="status" aria-live="polite" hidden>
+      <p class="think__title mono" id="thinkTitle"></p><p class="think__text" id="thinkText"></p>
+      <i class="think__dot think__dot--1"></i><i class="think__dot think__dot--2"></i><i class="think__dot think__dot--3"></i>
+    </div>
+    <canvas class="avatar__canvas" id="avatarCanvas" role="button" tabindex="0" aria-label="Avatar guide: open quick navigation" aria-expanded="false" aria-controls="avatarMenu"></canvas>
+    <ul class="avatar__menu mono" id="avatarMenu" hidden>
+      <li><a href="#home" data-nav="home">Home</a></li>
+      <li><a href="#about" data-nav="about">About</a></li>
+      <li><a href="#tapes" data-nav="tapes">Projects</a></li>
+      <li><a href="#contact" data-nav="contact">Contact</a></li>
+    </ul>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

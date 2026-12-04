@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0630"/><stop offset=".6" stop-color="#2b1a8a"/><stop offset="1" stop-color="#0a0420"/></linearGradient>
+    <radialGradient id="moon" cx=".75" cy=".14" r=".35"><stop offset="0" stop-color="#e6dcff" stop-opacity=".8"/><stop offset="1" stop-color="#8c6bff" stop-opacity="0"/></radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <g id="box"><path d="M0 -40 L46 -18 L46 30 L0 52 L-46 30 L-46 -18 Z" fill="#160b4a" stroke="#8c6bff" stroke-width="4"/><path d="M-46 -18 L0 4 L46 -18 M0 4 V52" stroke="#c9b8ff" stroke-width="3" fill="none"/><path d="M-30 0 V30 M-16 8 V38" stroke="#8c6bff" stroke-width="3"/></g>
+  </defs>
+  <rect width="560" height="1000" fill="url(#bg)"/>
+  <rect width="560" height="1000" fill="url(#moon)"/>
+  <!-- stars -->
+  <g fill="#fff"><circle cx="60" cy="80" r="2"/><circle cx="200" cy="40" r="1.5"/><circle cx="320" cy="120" r="2"/><circle cx="90" cy="230" r="1.5"/><circle cx="500" cy="260" r="2"/><circle cx="260" cy="210" r="1.2"/></g>
+  <!-- cloud -->
+  <path d="M120 360 C80 360 60 320 80 290 C70 240 130 210 170 235 C190 180 270 170 300 220 C330 190 400 200 405 255 C450 250 480 290 465 330 C480 360 455 380 430 380 L150 380 C130 380 120 372 120 360 Z" fill="#1a0e55" stroke="#8c6bff" stroke-width="6" filter="url(#glow)"/>
+  <path d="M230 300 l25 25 45 -50" stroke="#fff" stroke-width="10" fill="none" stroke-linecap="round" filter="url(#glow)"/>
+  <!-- pipeline -->
+  <path d="M40 900 C140 880 140 700 280 680 S420 520 300 420" fill="none" stroke="#4d2cff" stroke-width="40" stroke-opacity=".35"/>
+  <path d="M40 900 C140 880 140 700 280 680 S420 520 300 420" fill="none" stroke="#b9a6ff" stroke-width="6" stroke-dasharray="2 24" stroke-linecap="round" filter="url(#glow)"/>
+  <use href="#box" transform="translate(110 860) scale(.9)"/>
+  <use href="#box" transform="translate(220 700)"/>
+  <use href="#box" transform="translate(355 560) scale(.85)"/>
+  <!-- stage dots -->
+  <g fill="#ff7ae0" filter="url(#glow)"><circle cx="170" cy="790" r="8"/><circle cx="300" cy="630" r="8"/><circle cx="330" cy="470" r="8"/></g>
+  <!-- grid floor -->
+  <g stroke="#8c6bff" stroke-opacity=".35" stroke-width="2">
+    <path d="M0 940 H560 M0 970 H560 M0 1000 H560"/>
+    <path d="M280 920 L0 1000 M280 920 L140 1000 M280 920 L280 1000 M280 920 L420 1000 M280 920 L560 1000"/>
+  </g>
+</svg>
