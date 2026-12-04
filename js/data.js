@@ -95,7 +95,7 @@ export const tapes = [
       "EKS with Ingress path-based routing",
       "ConfigMaps, Secrets & encrypted GitHub secrets",
     ],
-    links: [{ label: "GitHub", url: "https://github.com/UtkarshSahgal/DevOps" }],
+    links: [{ label: "GitHub", url: "https://github.com/UtkarshSahgal/DevOpsUpdated" }],
     colors: ["#120a4a", "#8c6bff", "#4d2cff"],
   },
   {
