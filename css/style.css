@@ -127,7 +127,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   font-family: var(--serif); font-weight: 400; font-size: clamp(52px, 9.5vw, 170px); line-height: .85; letter-spacing: -0.02em;
   pointer-events: none; text-shadow: 0 0 30px var(--glow-a);
 }
-.hero__first, .hero__last { overflow: hidden; display: inline-flex; padding-bottom: .08em; }
+.hero__first, .hero__last { overflow: hidden; display: inline-flex; padding-bottom: .24em; } /* room for the tail of the g */
 .hero__last { font-style: italic; }
 .dot { color: var(--amber); font-style: normal; }
 .reveal { display: inline-block; transform: translateY(105%); transition: transform 1.2s var(--ease); }
