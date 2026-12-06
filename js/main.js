@@ -5,6 +5,10 @@ import { LoFi } from "./sound.js";
 import { createTheme } from "./theme.js";
 import { popIn, popOut, staggerIn, revealOnScroll } from "./motion.js";
 import { createMiniPlayer } from "./player-mini.js";
+import { inject } from "@vercel/analytics";
+
+// Vercel Web Analytics: counts visits on the live site (see the project's Analytics tab)
+inject();
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
