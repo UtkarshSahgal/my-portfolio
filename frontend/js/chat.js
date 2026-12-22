@@ -3,8 +3,8 @@
 // then the answer text token by token as it is generated.
 import { popIn, popOut } from "./motion.js";
 
-// change this to the deployed backend URL before pushing
-const API_URL = "http://localhost:8000";
+// the deployed backend (Render); for local testing use "http://localhost:8000"
+const API_URL = "https://portfolio-agent-56ph.onrender.com";
 
 export function createChat({ el, opener, travel, getAvatar }) {
   const $ = (s) => el.querySelector(s);
