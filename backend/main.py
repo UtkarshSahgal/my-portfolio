@@ -400,7 +400,8 @@ def read_text(file_path: Path):
 #parse once at startup, not on every chat message
 
 resume = parse_resume(read_pdf(BASE_DIR / "RESUME.pdf"))
-personal_info = read_text(BASE_DIR / "personal.txt")
+#personal.txt is not in the public repo: hosts like Render pass its path as a secret file
+personal_info = read_text(Path(os.getenv("PERSONAL_FILE", BASE_DIR / "personal.txt")))
 site_info = read_text(BASE_DIR.parent / "frontend" / "js" / "data.js")
 
 @app.get("/")
