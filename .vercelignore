@@ -1,0 +1,2 @@
+# the site is only the frontend: never serve backend files (personal.txt, .env)
+backend

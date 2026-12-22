@@ -173,11 +173,28 @@
     </div>
     <canvas class="avatar__canvas" id="avatarCanvas" role="button" tabindex="0" aria-label="Avatar guide: open quick navigation" aria-expanded="false" aria-controls="avatarMenu"></canvas>
     <ul class="avatar__menu mono" id="avatarMenu" hidden>
+      <li><button type="button" id="chatOpen" aria-controls="chat" aria-expanded="false">Talk to me</button></li>
       <li><a href="#home" data-nav="home">Home</a></li>
       <li><a href="#about" data-nav="about">About</a></li>
       <li><a href="#tapes" data-nav="tapes">Projects</a></li>
       <li><a href="#contact" data-nav="contact">Contact</a></li>
     </ul>
+  </div>
+
+  <!-- Chatbot: answers about me and moves around the page -->
+  <div class="chat" id="chat" role="region" aria-label="Chat with Utkarsh's assistant" hidden>
+    <header class="chat__head">
+      <p class="mono">Talk to me</p>
+      <button type="button" class="chat__close mono" id="chatClose" aria-label="Close chat">✕</button>
+    </header>
+    <ol class="chat__log" id="chatLog" aria-live="polite"></ol>
+    <form class="chat__form" id="chatForm">
+      <label class="skip" for="chatInput">Your message</label>
+      <input id="chatInput" name="question" autocomplete="off" placeholder="Ask me anything…" required />
+      <button type="submit" class="chat__send" aria-label="Send">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+      </button>
+    </form>
   </div>
 
   <script type="module" src="js/main.js"></script>

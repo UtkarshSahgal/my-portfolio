@@ -8,3 +8,12 @@ desktop.ini
 
 # Vercel
 .vercel
+
+# Backend (Python)
+.venv/
+__pycache__/
+*.py[oc]
+.env
+
+# Personal facts for the bot: upload to the backend host, never to this public repo
+backend/personal.txt

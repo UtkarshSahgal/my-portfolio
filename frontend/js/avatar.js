@@ -292,15 +292,20 @@ export function createAvatar({ canvas }) {
     mesh(new THREE.SphereGeometry(0.065, 14, 10), skinMat, head, [s * R * 0.97, -0.04, -0.01], [0.45, 1, 0.8]);
   });
 
-  // glasses: square black frames sitting on the eyes, arms back to the ears
+  // glasses: square black frames sitting on the eyes, arms back to the ears.
+  // A round pair is built too, hidden, for when a visitor asks for it.
   const glasses = pivot(head, [0, -0.025, R * 0.97]);
   const frameMat = new THREE.MeshStandardMaterial({ color: C.glasses, roughness: 0.25, metalness: 0.2 });
   const lensMat = new THREE.MeshStandardMaterial({ color: "#d8c9ff", transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0.5 });
+  const frames = { square: pivot(glasses, [0, 0, 0]), round: pivot(glasses, [0, 0, 0]) };
+  frames.round.visible = false;
   [-1, 1].forEach((s) => {
-    const ring = mesh(new THREE.TorusGeometry(0.078, 0.013, 6, 4), frameMat, glasses, [s * 0.104, 0, 0.02], [1.28, 0.92, 1]);
+    const ring = mesh(new THREE.TorusGeometry(0.078, 0.013, 6, 4), frameMat, frames.square, [s * 0.104, 0, 0.02], [1.28, 0.92, 1]);
     ring.rotation.z = Math.PI / 4;
     ring.rotation.y = s * -0.18;
-    mesh(new THREE.CircleGeometry(0.074, 4), lensMat, glasses, [s * 0.104, 0, 0.02], [1.28, 0.92, 1]).rotation.set(0, s * -0.18, Math.PI / 4);
+    mesh(new THREE.CircleGeometry(0.074, 4), lensMat, frames.square, [s * 0.104, 0, 0.02], [1.28, 0.92, 1]).rotation.set(0, s * -0.18, Math.PI / 4);
+    mesh(new THREE.TorusGeometry(0.075, 0.012, 6, 24), frameMat, frames.round, [s * 0.104, 0, 0.02]).rotation.y = s * -0.18;
+    mesh(new THREE.CircleGeometry(0.071, 24), lensMat, frames.round, [s * 0.104, 0, 0.02]).rotation.y = s * -0.18;
     const arm = mesh(new THREE.BoxGeometry(0.013, 0.013, 0.32), frameMat, glasses, [s * 0.225, 0.02, -0.15]);
     arm.rotation.y = s * 0.1;
   });
@@ -314,32 +319,43 @@ export function createAvatar({ canvas }) {
     geo.computeVertexNormals();
     return mesh(geo, m, head);
   };
-  // back + sides, ending just above the ears
-  shell(R * 1.03, Math.PI / 2 + 0.72, Math.PI * 2 - 1.44, 0, Math.PI * 0.53, hairMat);
-  // hairline across the forehead
-  shell(R * 1.035, Math.PI / 2 - 0.8, 1.6, 0, Math.PI * 0.27, hairMat);
-  // tight curls all over the top and down the sides to the ears
-  const curls = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), hairMat, 240);
+  const shells = [
+    // back + sides, ending just above the ears
+    shell(R * 1.03, Math.PI / 2 + 0.72, Math.PI * 2 - 1.44, 0, Math.PI * 0.53, hairMat),
+    // hairline across the forehead
+    shell(R * 1.035, Math.PI / 2 - 0.8, 1.6, 0, Math.PI * 0.27, hairMat),
+  ];
+  // curls scattered over the parts of the head that keep(direction) allows;
+  // lift makes them stand taller toward the crown
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler();
   let seed = 7;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  let count = 0;
-  while (count < 240) {
-    const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2;
-    const r2 = Math.sqrt(1 - u * u);
-    const d = new THREE.Vector3(r2 * Math.cos(th), u, r2 * Math.sin(th));
-    if (d.y < 0.08) continue;                 // stop at the tops of the ears
-    if (d.z > 0.5 && d.y < 0.55) continue;    // keep the forehead and face clear
-    const reachR = R * 1.08 + rnd() * 0.04 + Math.max(0, d.y - 0.3) * 0.08;
-    const size = 0.045 + rnd() * 0.04;
-    const pos = d.multiplyScalar(reachR);
-    pos.y *= 1.1;
-    if (pos.z > 0.15) pos.z += 0.03; // fringe tips forward
-    q.setFromEuler(e.set(rnd() * 3, rnd() * 3, rnd() * 3));
-    m4.compose(pos, q, new THREE.Vector3(size, size * (0.8 + rnd() * 0.4), size));
-    curls.setMatrixAt(count++, m4);
+  function curlMesh(total, keep, lift = 0) {
+    const im = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), hairMat, total);
+    let count = 0;
+    while (count < total) {
+      const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2;
+      const r2 = Math.sqrt(1 - u * u);
+      const d = new THREE.Vector3(r2 * Math.cos(th), u, r2 * Math.sin(th));
+      if (!keep(d)) continue;
+      const reachR = R * 1.08 + rnd() * 0.04 + Math.max(0, d.y - 0.3) * 0.08 + lift * d.y;
+      const size = 0.045 + rnd() * 0.04;
+      const pos = d.multiplyScalar(reachR);
+      pos.y *= 1.1;
+      if (pos.z > 0.15) pos.z += 0.03; // fringe tips forward
+      q.setFromEuler(e.set(rnd() * 3, rnd() * 3, rnd() * 3));
+      m4.compose(pos, q, new THREE.Vector3(size, size * (0.8 + rnd() * 0.4), size));
+      im.setMatrixAt(count++, m4);
+    }
+    head.add(im);
+    return im;
   }
-  head.add(curls);
+  const faceClear = (d) => !(d.z > 0.5 && d.y < 0.55); // keep the forehead and face clear
+  // tight curls all over the top and down the sides to the ears
+  const curls = curlMesh(240, (d) => d.y >= 0.08 && faceClear(d));
+  // mohawk: a tall strip of curls from the forehead over the crown
+  const mohawk = curlMesh(120, (d) => Math.abs(d.x) < 0.17 && d.y > 0.2 && faceClear(d), 0.12);
+  mohawk.visible = false;
 
   // ── arms: baggy sleeves over a strong frame. s = -1 is the viewer's left ──
   const arms = [-1, 1].map((s) => {
@@ -368,17 +384,21 @@ export function createAvatar({ canvas }) {
   const look = { x: 0, y: 0, tx: 0, ty: 0 };
   const actions = {};
   const play = (name, dur, extra = {}) => (actions[name] = { start: clock.getElapsedTime(), dur, ...extra });
-  const env = (a, t) => {
+  const env = (a, t, rin = 0.3, rout = 0.35) => {
     if (!a) return 0;
     const p = t - a.start;
     if (p < 0 || p > a.dur) return 0;
-    const k = Math.min(1, p / 0.3, (a.dur - p) / 0.35);
+    const k = Math.min(1, p / rin, (a.dur - p) / rout);
     return k * k * (3 - 2 * k);
   };
+  // 0 → 1 → 0 over the whole action, for one-shot moves like a jump
+  const arc = (a, t) => (a && t - a.start < a.dur ? Math.sin(Math.PI * Math.max(0, t - a.start) / a.dur) : 0);
   const lerp = (a, b, k) => a + (b - a) * k;
   const walk = { on: false, dir: -1, k: 0 };
   const reach = { target: null, k: 0, angle: 0 };
   const hang = { on: false, k: 0 };
+  const ponder = { on: false, k: 0 }; // hand on his head while the chat answer is being thought up
+  const HS_C = 1.35; // the handstand flips him around his middle, this high off the ground
   let grabT = -1;
 
   const toScreen = (obj) => {
@@ -420,12 +440,17 @@ export function createAvatar({ canvas }) {
     walk.k += ((walk.on ? 1 : 0) - walk.k) * 0.12;
     reach.k += ((reach.target ? 1 : 0) - reach.k) * 0.14;
     hang.k += ((hang.on ? 1 : 0) - hang.k) * 0.16;
+    ponder.k += ((ponder.on ? 1 : 0) - ponder.k) * 0.12;
     const hangE = hang.k;
+    const ponderE = ponder.k;
     const enterE = env(actions.enter, t);
     const waveE = env(actions.wave, t);
     const pointE = env(actions.point, t);
     const nodE = env(actions.nod, t);
     const thinkE = env(actions.think, t);
+    const danceE = env(actions.dance, t, 0.5, 0.5);
+    const handE = env(actions.handstand, t, 0.9, 0.9);
+    const jumpE = arc(actions.jump, t);
     const walking = Math.max(walk.k, enterE);
     const dir = walk.k > 0.02 ? walk.dir : -1;
 
@@ -443,8 +468,20 @@ export function createAvatar({ canvas }) {
       if (p >= 1) { if (!ch.swapped) setOutfit(ch.to); delete actions.change; }
       else spin = Math.PI * 2 * (p * p * (3 - 2 * p));
     }
+    const sp = actions.spin;
+    if (sp) {
+      const p = Math.min(1, (t - sp.start) / sp.dur);
+      if (p >= 1) delete actions.spin;
+      else spin += Math.PI * 2 * (p * p * (3 - 2 * p));
+    }
 
-    const calm = 1 - Math.max(walking, reach.k, thinkE, hangE);
+    // handstand: flip upside down around his middle so his hands land on the floor
+    const flip = Math.PI * handE;
+    root.rotation.z = flip;
+    root.position.y = HS_C - HS_C * Math.cos(flip);
+    if (entered) root.position.x = HS_C * Math.sin(flip);
+
+    const calm = 1 - Math.max(walking, reach.k, thinkE, hangE, danceE, handE, ponderE);
     const sway = Math.sin(beat / 2) * amp * calm;
     body.position.x = sway * 0.05;
     body.rotation.z = sway * 0.035;
@@ -452,18 +489,23 @@ export function createAvatar({ canvas }) {
     torso.rotation.z = -sway * 0.04;
 
     const w = t * 9.5;
-    root.rotation.y = lerp(lerp(lerp(lerp(0, -0.3, reach.k), 0.25, thinkE), dir * 1.15, walking), Math.PI + Math.sin(t * 1.8) * 0.25, hangE) + spin; // turns his back to grab the rope
+    const faceY = lerp(lerp(lerp(lerp(lerp(0, -0.3, reach.k), 0.25, thinkE), dir * 1.15, walking), Math.PI + Math.sin(t * 1.8) * 0.25, hangE), Math.sin(beat / 2) * 0.5, danceE); // turns his back to grab the rope
+    root.rotation.y = lerp(faceY, 0, handE) + spin;
     body.position.y += Math.abs(Math.sin(w)) * 0.07 * walking;
-    legs[0].rotation.x = Math.sin(w) * 0.6 * walking + sway * 0.06 - 0.45 * hangE;   // knees up round the rope
-    legs[1].rotation.x = -Math.sin(w) * 0.6 * walking - sway * 0.06 - 0.2 * hangE;
+    body.position.y += -Math.abs(Math.sin(beat)) * 0.09 * danceE + jumpE * 0.75; // dance bounce, jump height
+    const step = Math.sin(beat) * 0.35 * danceE; // dance: alternate knees on the beat
+    legs[0].rotation.x = Math.sin(w) * 0.6 * walking + sway * 0.06 - 0.45 * hangE + step - 0.7 * jumpE - 0.3 * handE;   // knees up round the rope
+    legs[1].rotation.x = -Math.sin(w) * 0.6 * walking - sway * 0.06 - 0.2 * hangE - step - 0.7 * jumpE + 0.3 * handE;
     legs[0].rotation.z = 0.12 * hangE; legs[1].rotation.z = -0.12 * hangE;
+    torso.rotation.z += Math.sin(beat) * 0.12 * danceE;
 
     look.x += (look.tx - look.x) * 0.08;
     look.y += (look.ty - look.y) * 0.08;
     // thinking: gaze up and off to the side, toward the thought cloud
     neck.rotation.y = lerp(look.x * 0.6 * (1 - walking), -0.35, thinkE);
     neck.rotation.x = lerp(lerp(look.y * 0.3 + Math.max(0, Math.sin(beat)) * 0.06 * amp * calm, -0.32, thinkE), 0.15, hangE) + Math.sin(t * 8) * 0.12 * nodE;
-    neck.rotation.z = thinkE * 0.12;
+    neck.rotation.x += Math.sin(beat * 2) * 0.1 * danceE - 0.2 * ponderE + 0.5 * handE; // head bob / look up while pondering / chin in so his head clears the floor
+    neck.rotation.z = thinkE * 0.12 - ponderE * 0.15;
     torso.rotation.y = look.x * 0.15 * (1 - walking);
 
     if (reach.target) {
@@ -505,7 +547,23 @@ export function createAvatar({ canvas }) {
         x = lerp(x, -1.15, thinkE);
         ex = lerp(ex, -2.2, thinkE);
         ez = lerp(ez, -0.35, thinkE);
+        // pondering: hand resting on top of his head
+        z = lerp(z, 2.85, ponderE);
+        x = lerp(x, -0.15, ponderE);
+        ex = lerp(ex, 0, ponderE);
+        ez = lerp(ez, 1.0, ponderE);
       }
+      // dance: arms pump up and down on the beat, out of step with each other
+      z = lerp(z, s * (1.5 + Math.sin(beat + (s > 0 ? Math.PI : 0)) * 0.8), danceE);
+      x = lerp(x, -0.3, danceE);
+      ex = lerp(ex, -1.1 - Math.sin(beat) * 0.4, danceE);
+      // handstand: arms straight overhead, onto the floor
+      z = lerp(z, s * 2.95, handE);
+      x = lerp(x, 0, handE);
+      ex = lerp(ex, 0, handE);
+      ez = lerp(ez, 0, handE);
+      // jump: arms fly up
+      z = lerp(z, s * 2.6, jumpE);
       // hanging: both hands overhead gripping the rope, one above the other
       z = lerp(z, s * (s < 0 ? 3.95 : 3.85), hangE);
       x = lerp(x, 0, hangE);
@@ -521,7 +579,53 @@ export function createAvatar({ canvas }) {
   }
   tick();
 
+  // ── changes a visitor asks for in the chat (options match the backend's AVATAR_OPTIONS) ──
+  const paint = {
+    hoodie: (c) => { hoodie.color.set(c); rib.color.set(c).multiplyScalar(0.7); },
+    pants: (c) => pantsMat.color.set(c).multiplyScalar(1.5), // tints the acid wash
+    shoes: (c) => whiteMat.color.set(c),
+    suit: (c) => { suitMat.color.set(c); lapelMat.color.set(c).multiplyScalar(1.25); },
+    tie: (c) => tieMat.color.set(c),
+    hair: (c) => hairMat.color.set(c),
+    glasses: (c) => frameMat.color.set(c),
+  };
+  function setHair(style) {
+    shells.forEach((o) => (o.visible = style === "curly" || style === "short"));
+    curls.visible = style === "curly";
+    mohawk.visible = style === "mohawk";
+  }
+  function setGlasses(style) {
+    glasses.visible = style !== "none";
+    frames.square.visible = style !== "round";
+    frames.round.visible = style === "round";
+    lensMat.color.set(style === "shades" ? "#111014" : "#d8c9ff");
+    lensMat.opacity = style === "shades" ? 0.88 : 0.16;
+  }
+  const moves = {
+    dance: () => play("dance", 6),
+    handstand: () => play("handstand", 4.5),
+    jump: () => play("jump", 0.8),
+    spin: () => play("spin", 1.1),
+    wave: () => play("wave", 2.0),
+    nod: () => play("nod", 1.0),
+    point: () => play("point", 2.4),
+    think: () => play("think", 4),
+  };
+  function apply({ outfit, hair, glasses: specs, colors = {}, action } = {}) {
+    if (outfit && (outfit === "suit") !== formal) {
+      formal = outfit === "suit";
+      if (reduce) setOutfit(formal);
+      else play("change", 0.7, { to: formal, swapped: false });
+    }
+    if (hair) setHair(hair);
+    if (specs) setGlasses(specs);
+    for (const [part, c] of Object.entries(colors)) paint[part]?.(c);
+    if (action && !reduce) moves[action]?.();
+  }
+
   return {
+    apply,
+    ponder(on) { ponder.on = on && !reduce; },
     wave: () => play("wave", 2.0),
     point: () => play("point", 2.4),
     nod: () => play("nod", 1.0),

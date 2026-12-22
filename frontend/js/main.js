@@ -5,6 +5,7 @@ import { LoFi } from "./sound.js";
 import { createTheme } from "./theme.js";
 import { popIn, popOut, staggerIn, revealOnScroll } from "./motion.js";
 import { createMiniPlayer } from "./player-mini.js";
+import { createChat } from "./chat.js";
 import { inject } from "@vercel/analytics";
 
 // Vercel Web Analytics: counts visits on the live site (see the project's Analytics tab)
@@ -203,11 +204,12 @@ function initNav(avatarPromise) {
   const toggleMenu = (force) => {
     const open = force ?? menu.hidden;
     menu.hidden = !open;
-    if (open) staggerIn($$("a", menu));
+    if (open) staggerIn($$("a, button", menu));
     canvas.setAttribute("aria-expanded", String(open));
     if (open) { bubble.classList.remove("is-on"); avatar?.point(); }
   };
   canvas.addEventListener("click", () => toggleMenu());
+  $("#chatOpen").addEventListener("click", () => toggleMenu(false));
   canvas.addEventListener("keydown", (e) => {
     if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleMenu(); }
   });
@@ -362,7 +364,7 @@ function initNav(avatarPromise) {
   document.addEventListener("click", (e) => { if (!e.target.closest(".avatar")) hideThink(); });
   addEventListener("keydown", (e) => { if (e.key === "Escape") hideThink(); });
 
-  return { say, tapeHooks };
+  return { say, tapeHooks, travel };
 }
 
 /* ───────── Boot ───────── */
@@ -391,6 +393,7 @@ async function boot() {
 
   const nav = initNav(avatarP);
   createTapes({ shelf: $("#shelf"), player: $("#player"), tapes, profile, reduceMotion, onOpen: () => lofi.blip(), ...nav.tapeHooks });
+  createChat({ el: $("#chat"), opener: $("#chatOpen"), travel: nav.travel, getAvatar: () => avatarRef });
 
   revealOnScroll([
     { el: $("#about"), items: ".display, .chip-title, .skill-group" },
